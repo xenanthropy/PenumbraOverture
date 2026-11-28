@@ -59,6 +59,7 @@
 #include "MainMenu.h"
 
 #include "IntroStory.h"
+#include "TextFixes.h"
 
 #include "Version.h" // cool version .h that uses SVN revision #s
 
@@ -450,6 +451,7 @@ bool cInit::Init(tString asCommandLine)
 
 	// LANGUAGE ////////////////////////////////
 	mpGame->GetResources()->SetLanguageFile(msLanguageFile);
+	ApplyTextFixes(mpGame->GetResources(), msLanguageFile);
 
 	Log("Initializing " PRODUCT_NAME "\n  Version\t" PRODUCT_VERSION "\n  Date\t" PRODUCT_DATE "\n");
 	//////////////////////////////////////////////7

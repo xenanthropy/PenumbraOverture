@@ -29,6 +29,7 @@
 #include "PlayerHelper.h"
 #include "EffectHandler.h"
 #include "HapticGameCamera.h"
+#include "TextFixes.h"
 
 #include "OALWrapper/OAL_Init.h"
 
@@ -1407,6 +1408,7 @@ public:
 			mpInit->mpGame->GetResources()->LoadResourceDirsFile("resources.cfg");
 			
 			mpInit->mpGame->GetResources()->SetLanguageFile(mpInit->msLanguageFile);
+			ApplyTextFixes(mpInit->mpGame->GetResources(), mpInit->msLanguageFile);
 
 			mpInit->mpMainMenu->UpdateWidgets();
 		}
