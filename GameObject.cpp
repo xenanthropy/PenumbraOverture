@@ -478,9 +478,13 @@ cGameObject::~cGameObject(void)
 
 void cGameObject::OnPlayerPick()
 {
+	//Show the hand on any object with a PlayerInteract script callback, as
+	//PlayerInteract() runs it. The original only did this when the haptics
+	//proxy touched, so without haptics static objects with a callback (the
+	//refinery's small buttons) never showed it.
 	if(	mvCallbackScripts[eGameEntityScriptType_PlayerInteract] && 
 		mpInit->mpPlayer->GetPickedDist() < mfMaxInteractDist && 
-		mpInit->mpPlayer->mbProxyTouching)
+		(mpInit->mbHasHaptics==false || mpInit->mpPlayer->mbProxyTouching))
 	{
 		mpInit->mpPlayer->SetCrossHairState(eCrossHairState_Active);
 	}

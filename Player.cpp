@@ -1363,6 +1363,7 @@ void cPlayer::Reset()
 
 	//Properties
 	mbItemFlash = false;
+	mbProxyTouching = false;
 	mfHealth = 100;
 	mbMoving = false;
 	mfMass = mfDefaultMass;
