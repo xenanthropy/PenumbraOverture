@@ -654,6 +654,13 @@ ones (Phase 3), and all PenumbraOverture files compile.
 
 ## Gameplay and engine bugs
 
+### Typos in the English text (81 fixes, applied at load time)
+- **Repo / commit:** HPL1Engine `5b377bd`, PenumbraOverture `9409a63` on `claude/project-thread-msxp3s`
+- **Files:** HPL1Engine `include/resources/LanguageFile.h`, `sources/resources/LanguageFile.cpp`, `include/resources/Resources.h`; PenumbraOverture `TextFixes.cpp`, `TextFixes.h`, `Init.cpp`, `MainMenu.cpp`
+- **Problem:** the retail `config/English.lang` has many spelling, grammar and punctuation errors ("Screaming begings", "Lot's of", "has lead", "Thanks God"), and the controls menu shows "RightAlt" for the right bracket key and "DblQoute" for the double quote key.
+- **Fix:** after the language file loads (at start-up and on a language change in the menu), `ApplyTextFixes` swaps one exact phrase in one named entry per fix, only when that phrase occurs in the entry exactly once, so the game data stays untouched and an edited or already corrected file is left alone. Only `English.lang` is patched. The engine gained `cLanguageFile::GetEntry` (no warning on a missing entry) and `cResources::GetLanguageFile`. The owner reviewed the full list; voiced lines were checked against the audio, and lines that match the audio ("a bank on Mayfair") or may be deliberate were left as they are. In-world factual slips in the notes (dates, chemistry) are kept.
+- **Verified:** builds. A headless test loaded the owner's retail `English.lang` through the engine: all 81 fixes apply, every patched entry matches the expected text, a second pass applies none, and the same file named `French.lang` is not touched. Not yet seen in a running game.
+
 ### Helmet stuck in a Shaft 13 locker (map fix-up)
 - **Repo:** PenumbraOverture
 - **Commit:** `50a22d7` on `claude/project-thread-msxp3s`
