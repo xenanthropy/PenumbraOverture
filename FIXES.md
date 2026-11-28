@@ -654,6 +654,15 @@ ones (Phase 3), and all PenumbraOverture files compile.
 
 ## Gameplay and engine bugs
 
+### No hand cursor on the refinery's small piston buttons
+- **Repo:** PenumbraOverture
+- **Commit:** `c21e527` on `claude/project-thread-msxp3s`
+- **Files:** GameObject.cpp, Player.cpp
+- **Problem:** in level01_14_refinery the small buttons that raise and lower the pistons (`sbutton01` to `sbutton07`, `refinery_small_button.ent`: `InteractMode="Static"`, mass 0) worked when clicked, through a `PlayerInteract` script callback, but never showed the hand, so there was no sign you were aimed at one (Xenan; likely retail behaviour too). `iGameEntity::GetPickCrossHairState` only offers the hand on massless bodies for areas and stick areas. `cGameObject::OnPlayerPick` is meant to cover objects with a `PlayerInteract` callback, but it also required `mbProxyTouching`, which only the haptics (HaptX) build ever sets. Without haptics that branch never ran, and for a static object with no description the next branch cleared the crosshair. `mbProxyTouching` was also never initialised.
+- **Fix:** `OnPlayerPick` shows the hand when the object has a `PlayerInteract` callback and is within interact distance, using the same haptics test as `iGameEntity::PlayerInteract` (`mbHasHaptics==false || mbProxyTouching`). So the hand shows exactly when a click would run the script. `mbProxyTouching` now starts false in `cPlayer::Reset`. A general rule, no map data changed.
+- **Feel:** only objects with a `PlayerInteract` script callback change, and those already did something when clicked. Objects with mass already showed the hand, so the visible change is for static or massless ones (the refinery buttons, and any similar script-driven static object elsewhere). Once a script removes its callback, the hand goes away.
+- **Verified:** the game builds with no warnings (GCC 13). Not yet tried in game.
+
 ### Typos in the English text (81 fixes, applied at load time)
 - **Repo / commit:** HPL1Engine `5b377bd`, PenumbraOverture `9409a63` on `claude/project-thread-msxp3s`
 - **Files:** HPL1Engine `include/resources/LanguageFile.h`, `sources/resources/LanguageFile.cpp`, `include/resources/Resources.h`; PenumbraOverture `TextFixes.cpp`, `TextFixes.h`, `Init.cpp`, `MainMenu.cpp`
