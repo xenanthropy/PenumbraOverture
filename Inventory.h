@@ -189,6 +189,7 @@ public:
 	
 	void OnDraw();
 	void OnMouseOver();
+	void OnMouseUp(eMButton aButton);
 	void OnUpdate(float afTimeStep);
 
 private:

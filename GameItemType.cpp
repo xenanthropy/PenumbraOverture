@@ -186,17 +186,43 @@ bool cGameItemType_Note::OnPickUp(cInventoryItem *apItem, bool abInGame)
 cGameItemType_Battery::cGameItemType_Battery(cInit *apInit)
 : cGameItemType(apInit)
 {
+	// PenumbraRevival: was "Read", copied from the note type. Only shown when
+	// batteries are stored in the inventory.
 	mvActions.resize(1);
-	mvActions[0] = kTranslate("Inventory", "Read");
+	mvActions[0] = kTranslate("Inventory", "Use");
 
 	mvNonDropActions.resize(1);
-	mvNonDropActions[0] = kTranslate("Inventory", "Read");
+	mvNonDropActions[0] = kTranslate("Inventory", "Use");
 }
+
+// PenumbraRevival: retail Overture puts a battery straight into the flashlight
+// on pickup (wasting any charge over 100%). With StoreBatteries on, batteries
+// stay in the inventory as a stack instead, and are used from there, as in
+// Black Plague. Each battery is still worth Overture's 10 points of power.
+static const float kfBatteryPower = 10.0f;
 
 bool cGameItemType_Battery::OnPickUp(cInventoryItem *apItem, bool abInGame)
 {
-	mpInit->mpPlayer->AddPower(10.0f);
+	if(mpInit->mbStoreBatteries) return true;
+
+	mpInit->mpPlayer->AddPower(kfBatteryPower);
 	return false;
+}
+
+bool cGameItemType_Battery::OnAction(cInventoryItem *apItem, int alActionNum)
+{
+	//Like Black Plague: a full flashlight does not take a battery.
+	if(mpInit->mpPlayer->GetPower() > 99.0f) return true;
+
+	mpInit->mpGame->GetSound()->GetSoundHandler()->PlayGui("player_load_battery",false,1);
+
+	mpInit->mpPlayer->AddPower(kfBatteryPower);
+
+	apItem->AddCount(-1);
+	if(apItem->GetCount() <= 0)
+		mpInit->mpInventory->RemoveItem(apItem);
+
+	return true;
 }
 
 //-----------------------------------------------------------------------

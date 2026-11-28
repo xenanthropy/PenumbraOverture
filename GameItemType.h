@@ -112,6 +112,7 @@ public:
 	cGameItemType_Battery(cInit *apInit);
 
 	bool OnPickUp(cInventoryItem *apItem, bool abInGame);
+	bool OnAction(cInventoryItem *apItem, int alActionNum);
 
 };
 //----------------------------------------------

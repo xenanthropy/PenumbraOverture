@@ -157,6 +157,7 @@ public:
 	bool mbFlashItems;
 	bool mbSimpleSwingInOptions;
 	bool mbShowCrossHair;
+	bool mbStoreBatteries;
 
 	tWString msErrorMessage;
 

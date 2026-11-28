@@ -132,6 +132,16 @@ void cEntityLoader_GameItem::AfterLoad(TiXmlElement *apRootElem, const cMatrixf 
 		pObject->msHudModelFile = cString::ToString(pGameElem->Attribute("HudModelFile"),"");
 		pObject->msHudModelName = cString::ToString(pGameElem->Attribute("HudModelName"),"");
 
+		// PenumbraRevival: batteries can be stored in the inventory (see
+		// cGameItemType_Battery), so they always stack and always have an icon,
+		// even when the retail entity file does not say so.
+		if(pObject->mItemType == eGameItemType_Battery)
+		{
+			pObject->mbHasCount = true;
+			if(pObject->mlCount < 1) pObject->mlCount = 1;
+			if(pObject->msImageFile == "") pObject->msImageFile = "inventory_battery.bmp";
+		}
+
 		pObject->SetGameName(kTranslate(sNameCat, sNameEntry));
 		pObject->SetDescription(kTranslate(sDescCat, sDescEntry));
 	}

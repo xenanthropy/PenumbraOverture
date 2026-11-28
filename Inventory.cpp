@@ -355,7 +355,19 @@ void cInventorySlot::OnMouseUp(eMButton aButton)
 			else
 			{
 				tString sCurrentItemName = mpInit->mpInventory->GetCurrentItem()->GetName();
-				if(mpInit->mpInventory->CheckCombineCallback(mpItem->GetName(),sCurrentItemName, mlIndex))
+				cInventoryItem *pCurrentItem = mpInit->mpInventory->GetCurrentItem();
+				// PenumbraRevival: dropping a stored battery on the flashlight uses
+				// it, as in Black Plague.
+				if(	pCurrentItem->GetItemType() == eGameItemType_Battery &&
+					mpItem->GetItemType() == eGameItemType_Flashlight)
+				{
+					cGameItemType *pType = mpInit->mpInventory->GetItemType(eGameItemType_Battery);
+					if(pType) pType->OnAction(pCurrentItem, 0);
+					//OnAction removes the item when the last battery is used.
+					if(mpInit->mpInventory->GetCurrentItem())
+						mpInit->mpInventory->GetCurrentSlot()->SetItem(pCurrentItem);
+				}
+				else if(mpInit->mpInventory->CheckCombineCallback(mpItem->GetName(),sCurrentItemName, mlIndex))
 				{
 					//mpInit->mpInventory->RemoveItem(mpInit->mpInventory->GetCurrentItem());
 					if(mpInit->mpInventory->GetItem(sCurrentItemName))
@@ -540,6 +552,14 @@ bool cInventoryItem::InitFromFile(const tString &asFile)
 
 			mItemType = cEntityLoader_GameItem::ToItemType(pGameElem->Attribute("ItemType"));
 
+			// PenumbraRevival: stored batteries stack and need an icon (see GameItem.cpp).
+			if(mItemType == eGameItemType_Battery)
+			{
+				mbHasCount = true;
+				if(mlCount < 1) mlCount = 1;
+				if(sImageFile == "") sImageFile = "inventory_battery.bmp";
+			}
+
 			if(sImageFile != "")
 			{
 				mpGfxObject = mpDrawer->CreateGfxObject(sImageFile,"diffalpha2d");
@@ -636,6 +656,21 @@ void cInventoryBattery::OnMouseOver()
 										cString::To16Char(sPercent) +
 										kTranslate("Inventory", "BatteryLevelDesc2"));
 }
+
+// PenumbraRevival: dropping a stored battery on the battery meter uses it,
+// as in Black Plague.
+void cInventoryBattery::OnMouseUp(eMButton aButton)
+{
+	if(aButton != eMButton_Left) return;
+
+	cInventoryItem *pItem = mpInit->mpInventory->GetCurrentItem();
+	if(pItem == NULL || pItem->GetItemType() != eGameItemType_Battery) return;
+
+	cGameItemType *pType = mpInit->mpInventory->GetItemType(eGameItemType_Battery);
+	if(pType) pType->OnAction(pItem, 0);
+}
+
+//-----------------------------------------------------------------------
 
 void cInventoryBattery::OnUpdate(float afTimeStep)
 {

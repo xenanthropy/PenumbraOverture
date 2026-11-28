@@ -1214,6 +1214,27 @@ cMainMenuWidget_Text *gpDisablePersonalText=NULL;
 cMainMenuWidget_Text *gpDifficultyText=NULL;
 cMainMenuWidget_Text *gpFlashItemsText=NULL;
 cMainMenuWidget_Text *gpShowCrossHairText=NULL;
+cMainMenuWidget_Text *gpStoreBatteriesText=NULL;
+
+// PenumbraRevival: keep picked-up batteries in the inventory, as in Black Plague.
+class cMainMenuWidget_StoreBatteries : public cMainMenuWidget_Button
+{
+public:
+	cMainMenuWidget_StoreBatteries(cInit *apInit, const cVector3f &avPos, const tWString& asText,cVector2f avFontSize, eFontAlign aAlignment)
+		: cMainMenuWidget_Button(apInit,avPos,asText,eMainMenuState_LastEnum,avFontSize,aAlignment)
+	{
+		msTip = kTranslate("MainMenu","TipGameStoreBatteries");
+		if(msTip == _W("")) msTip = _W("Keep batteries you pick up in the inventory and use them when you choose, instead of loading them into the flashlight straight away.");
+	}
+
+	void OnMouseDown(eMButton aButton)
+	{
+		mpInit->mbStoreBatteries = !mpInit->mbStoreBatteries;
+
+		gpStoreBatteriesText->msText = mpInit->mbStoreBatteries ?
+			kTranslate("MainMenu","On") : kTranslate("MainMenu","Off");
+	}
+};
 
 
 class cMainMenuWidget_ShowCrossHair : public cMainMenuWidget_Button
@@ -3349,6 +3370,12 @@ void cMainMenu::CreateWidgets()
 	cMainMenuWidget *pWidgetFlashItems = hplNew( cMainMenuWidget_FlashItems,(mpInit,vPos,kTranslate("MainMenu","FlashItems:"),20,eFontAlign_Right) );
 	AddWidgetToState(eMainMenuState_OptionsGame,pWidgetFlashItems); 
 	vPos.y += 29;
+
+	tWString sStoreBatteriesText = kTranslate("MainMenu","Store Batteries:");
+	if(sStoreBatteriesText == _W("")) sStoreBatteriesText = _W("Store Batteries:");
+	cMainMenuWidget *pWidgetStoreBatteries = hplNew( cMainMenuWidget_StoreBatteries,(mpInit,vPos,sStoreBatteriesText,20,eFontAlign_Right) );
+	AddWidgetToState(eMainMenuState_OptionsGame,pWidgetStoreBatteries); 
+	vPos.y += 29;
 	
 	cMainMenuWidget *pWidgetDisablePersonal = hplNew( cMainMenuWidget_DisablePersonal,(mpInit,vPos,kTranslate("MainMenu","DisablePersonal:"),20,eFontAlign_Right) );
 	AddWidgetToState(eMainMenuState_OptionsGame,pWidgetDisablePersonal); 
@@ -3405,6 +3432,12 @@ void cMainMenu::CreateWidgets()
 	AddWidgetToState(eMainMenuState_OptionsGame,gpFlashItemsText);
 	gpFlashItemsText->SetExtraWidget(pWidgetFlashItems);
 	
+	vPos.y += 29;
+	sText = mpInit->mbStoreBatteries ? kTranslate("MainMenu","On") : kTranslate("MainMenu","Off");
+	gpStoreBatteriesText = hplNew( cMainMenuWidget_Text,(mpInit,vPos,sText,20,eFontAlign_Left) );
+	AddWidgetToState(eMainMenuState_OptionsGame,gpStoreBatteriesText);
+	gpStoreBatteriesText->SetExtraWidget(pWidgetStoreBatteries);
+
 	vPos.y += 29;
 	sText = mpInit->mbDisablePersonalNotes ? kTranslate("MainMenu","Off") : kTranslate("MainMenu","On");
 	gpDisablePersonalText = hplNew( cMainMenuWidget_Text,(mpInit,vPos,sText,20,eFontAlign_Left) );

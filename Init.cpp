@@ -198,6 +198,7 @@ cInit::cInit(void)  : iUpdateable("Init")
 	mlMaxSoundDataNum = 120;
 	mlMaxPSDataNum = 12;
 	mbShowCrossHair = false;
+	mbStoreBatteries = false;
 	mbHasHaptics = false;
 	mbHasHapticsOnRestart = false;
 
@@ -327,6 +328,8 @@ bool cInit::Init(tString asCommandLine)
 	mbAllowQuickSave  = mpConfig->GetBool("Game","AllowQuickSave",false); 
 	mbFlashItems  = mpConfig->GetBool("Game","FlashItems",true);
 	mbShowCrossHair  = mpConfig->GetBool("Game","ShowCrossHair",false);
+	// PenumbraRevival: keep picked-up batteries in the inventory, as in Black Plague.
+	mbStoreBatteries  = mpConfig->GetBool("Game","StoreBatteries",false);
 	
 	mbHapticsAvailable = mpConfig->GetBool("Haptics","Available",false);
 	if(mbHapticsAvailable)
@@ -838,6 +841,7 @@ void cInit::Exit()
 	mpConfig->SetBool("Game","AllowQuickSave",mbAllowQuickSave); 
 	mpConfig->SetBool("Game","FlashItems",mbFlashItems); 
 	mpConfig->SetBool("Game","ShowCrossHair",mbShowCrossHair);
+	mpConfig->SetBool("Game","StoreBatteries",mbStoreBatteries);
 
 	mpConfig->SetBool("Game","SimpleSwingInOptions",mbSimpleSwingInOptions); 
 
