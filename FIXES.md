@@ -654,6 +654,14 @@ ones (Phase 3), and all PenumbraOverture files compile.
 
 ## Gameplay and engine bugs
 
+### Optional battery storage in the inventory, as in Black Plague
+- **Repo:** PenumbraOverture
+- **Commit:** `8dc20cf` on `claude/project-thread-msxp3s`
+- **Files:** GameItemType.cpp, GameItemType.h, GameItem.cpp, Inventory.cpp, Inventory.h, Init.cpp, Init.h, MainMenu.cpp
+- **Problem:** in Overture a battery goes straight into the flashlight when picked up (+10 power, capped at 100), so any charge over 100% is lost and you can't save batteries for later. Black Plague and Requiem keep batteries in the inventory. Overture ships the icon (`inventory_battery.bmp`), and its battery item type had a leftover "Read" action, so it looks planned and then dropped.
+- **Fix:** new option "Store Batteries" under Options > Game (config `Game/StoreBatteries`, **off by default**, English fallback label because the retail language files have no entry). When on, batteries stack in the inventory. Using one works as in Black Plague's binary (`cGameItemType_Battery::OnAction`, `OnCombine`, `cInventoryBattery::OnMouseUp`): the Use action or a double click, or dropping the battery on the battery meter or on the flashlight. It plays `player_load_battery`, adds power and takes one off the stack. A flashlight over 99% doesn't take one, with no message, as in BP. Each battery stays at Overture's 10 power (BP uses 50). Battery items always stack and fall back to `inventory_battery.bmp`, since the retail `.ent` isn't set up for the inventory. With the option off, a pickup behaves exactly as retail. Batteries already stored stay usable if the option is turned off later.
+- **Verified:** game builds (GCC 13). Not yet tried in game. Unchecked: whether Overture's data has the `player_load_battery` sound (if not, the engine logs a warning and plays nothing), and whether the Game options page has room for the extra row.
+
 ### No hand cursor on the refinery's small piston buttons
 - **Repo:** PenumbraOverture
 - **Commit:** `c21e527` on `claude/project-thread-msxp3s`
