@@ -226,7 +226,7 @@ It keeps its settings, saves and `hpl.log` in
 ### Physics test
 
 A headless test checks the Newton 1.53 layer the way the engine uses it
-(88 checks: collisions, joints and their limit callbacks, sleeping,
+(89 checks: collisions, joints and their limit callbacks, sleeping,
 impulses, materials and contact callbacks, the world box, the NaN guard,
 the spin cap, level meshes, continuous collision, the inertia of offset
 shapes, ray casts before the first update and a chain with one end made
