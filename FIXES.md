@@ -794,6 +794,14 @@ noise; the warning pointed at it.
 - **Fix:** set `SDL12COMPAT_OPENGL_SCALING=0` before `SDL_Init`, unless the player already set it. sdl12-compat then gives the game a real multisampled window, which the copies can read. With real SDL 1.2 the variable does nothing.
 - **Verified:** the helper was checked on its own (sets the variable, leaves a value the player set alone). Xenan built the branch and confirmed in game (Linux, AMD, 2560x1440) that anti-aliasing, bloom and motion blur now all work together.
 
+### Environment-mapped ice loses its reflection on Mesa (Lake Utuqao)
+- **Repo:** HPL1Engine
+- **Commit:** `e9da2f0` on `claude/project-thread-msxp3s`
+- **Files:** sources/graphics/Material_EnvMap_Reflect.cpp
+- **Problem:** the breakable ice in level01_15 (`ice_cave_ice01`..`09`, material texture `ice_cave_env_reflect`, type EnvMap_Reflect, whose `Diffuse_EnvMap_Reflect_vp.cg` shows up in Xenan's hpl.log as the ice loads) looked like a mess and turned black and green at some angles on Linux/AMD; retail only flickers a little. The material blends the cube map over the diffuse texture by unit 0's alpha, which is diffuse alpha times vertex colour alpha. The vertex program only writes the colour's rgb (Cg 3.1 compiles it to `MOV result.color.xyz`), so the alpha is undefined under ARB_vertex_program. Mesa gives 0 (measured on llvmpipe), so the reflection is gone and only the bare diffuse shows.
+- **Fix:** while the material is bound, unit 0 takes its alpha from the diffuse texture alone (`GL_COMBINE_ALPHA` = replace), as a vertex alpha of 1 would; unbinding puts back modulate. Code only, game data untouched.
+- **Verified:** a small GL test on Mesa llvmpipe: an ARB vertex program that writes only `result.color.xyz` gives alpha 0 under the default combine, and 255 (the texture's) with the fix's combine state. The engine file compiles. Not yet tried in game, and not yet known whether this is all of the ice glitch.
+
 ## Performance
 
 _No entries yet._
