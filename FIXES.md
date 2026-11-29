@@ -802,6 +802,14 @@ noise; the warning pointed at it.
 - **Fix:** while the material is bound, unit 0 takes its alpha from the diffuse texture alone (`GL_COMBINE_ALPHA` = replace), as a vertex alpha of 1 would; unbinding puts back modulate. Code only, game data untouched.
 - **Verified:** a small GL test on Mesa llvmpipe: an ARB vertex program that writes only `result.color.xyz` gives alpha 0 under the default combine, and 255 (the texture's) with the fix's combine state. The engine file compiles. Not yet tried in game, and not yet known whether this is all of the ice glitch.
 
+### Motion blur makes flat surfaces flicker between blurred and sharp (Lake Utuqao ice)
+- **Repo:** HPL1Engine
+- **Commit:** `d7bb045` on `claude/project-thread-msxp3s`
+- **Files:** include/graphics/LowLevelGraphics.h, include/impl/LowLevelGraphicsSDL.h, sources/impl/LowLevelGraphicsSDL.cpp, sources/graphics/RendererPostEffects.cpp
+- **Problem:** with motion blur on, the breakable ice slabs in level01_15 flickered as whole slabs between a smooth, shiny look and the plain detailed texture, worst while moving (Xenan, Linux/AMD). Turning motion blur off stopped it. The motion blur pass draws every solid object a second time, with its own vertex program (`PostEffect_Motion_vp.cg`), writing the screen sampled along the motion, and relies on the depth test passing on the surface the scene passes already drew. ARB vertex programs give bit-identical positions only if the driver keeps them invariant; Mesa doesn't promise that, so on big flat surfaces seen at a shallow angle the pass failed or passed the test from frame to frame, and the slab switched between blurred (smooth) and not. The render log showed the scene passes themselves were fine and identical between frames. The slabs never overlap the lake's ice sheet (`Plane03` has a hole for each slab), so this is separate from the crack-line flicker retail also has.
+- **Fix:** the motion blur pass uses LEQUAL with a small polygon offset (factor -1, units -4) so it always covers its own surface. What it draws is the screen itself, so also covering a coplanar decal changes nothing. New `iLowLevelGraphics::SetDepthOffsetActive` (glPolygonOffset). Depth of field has the same pattern (with an EQUAL test) and is left as it is for now.
+- **Verified:** both changed engine files compile. Not yet tried in game.
+
 ## Performance
 
 _No entries yet._
