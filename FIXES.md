@@ -663,6 +663,13 @@ ones (Phase 3), and all PenumbraOverture files compile.
 
 ## Gameplay and engine bugs
 
+### Missing language entries for our new options
+- **Repos / commits:** HPL1Engine `fb537c0`, PenumbraOverture `bbabc91`, on `claude/project-thread-msxp3s`
+- **Files:** HPL1Engine include/resources/LanguageFile.h, sources/resources/LanguageFile.cpp; PenumbraOverture TextFixes.cpp, TextFixes.h
+- **Problem:** hpl.log warned "Could not find language file entry" for `Rotate Object:`, `Store Batteries:` and `TipGameStoreBatteries` (reported by Xenan). The menu showed English fallbacks, but no retail language file has these entries.
+- **Fix:** new `cLanguageFile::AddEntryIfMissing`. After a language file loads, `ApplyTextFixes` adds the three entries (in English) to whatever language is loaded, only where they're missing, so a language file that has them wins. The retail files stay untouched.
+- **Verified:** game builds (GCC 13). Not yet run: the three warnings should be gone, and hpl.log should say "Added 3 of 3 new text entries".
+
 ### Optional battery storage in the inventory, as in Black Plague
 - **Repo:** PenumbraOverture
 - **Commit:** `8dc20cf` on `claude/project-thread-msxp3s`

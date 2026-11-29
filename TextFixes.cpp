@@ -290,10 +290,36 @@ const cTextFix gvEnglishFixes[] = {
 
 //-----------------------------------------------------------------------
 
+// PenumbraRevival: text for options we added, which no retail language file
+// has. Added to whatever language is loaded (in English), only where the
+// entry is missing, so a language file that has them wins.
+struct cNewText
+{
+	const char *msCategory;
+	const char *msEntry;
+	const wchar_t *msText;
+};
+
+const cNewText gvNewTexts[] = {
+	{ "MainMenu", "Rotate Object:", L"Rotate Object:" },
+	{ "MainMenu", "Store Batteries:", L"Store Batteries:" },
+	{ "MainMenu", "TipGameStoreBatteries",
+		L"Keep batteries you pick up in the inventory and use them when you choose, instead of loading them into the flashlight straight away." },
+};
+
 void ApplyTextFixes(cResources *apResources, const tString &asLanguageFile)
 {
 	cLanguageFile *pLang = apResources->GetLanguageFile();
 	if(pLang == NULL) return;
+
+	const int lNewCount = (int)(sizeof(gvNewTexts) / sizeof(gvNewTexts[0]));
+	int lAdded = 0;
+	for(int i=0; i<lNewCount; ++i)
+	{
+		if(pLang->AddEntryIfMissing(gvNewTexts[i].msCategory, gvNewTexts[i].msEntry, gvNewTexts[i].msText))
+			++lAdded;
+	}
+	Log(" Added %d of %d new text entries\n", lAdded, lNewCount);
 
 	if(cString::ToLowerCase(cString::GetFileName(asLanguageFile)) != "english.lang") return;
 

@@ -25,6 +25,8 @@ using namespace hpl;
 
 // PenumbraRevival: corrects typos in the retail English text after the
 // language file is loaded, so the game data itself stays untouched.
+// Also adds the text for options PenumbraRevival added, in any language,
+// where the language file has no entry for it.
 void ApplyTextFixes(cResources *apResources, const tString &asLanguageFile);
 
 #endif // GAME_TEXT_FIXES_H
