@@ -214,7 +214,12 @@ bool cGameItemType_Battery::OnAction(cInventoryItem *apItem, int alActionNum)
 	//Like Black Plague: a full flashlight does not take a battery.
 	if(mpInit->mpPlayer->GetPower() > 99.0f) return true;
 
-	mpInit->mpGame->GetSound()->GetSoundHandler()->PlayGui("player_load_battery",false,1);
+	//Black Plague's sound, when its data is present. Overture has none, so it
+	//falls back to the key unlock click (chosen by Xenan).
+	hpl::cFileSearcher *pFiles = mpInit->mpGame->GetResources()->GetFileSearcher();
+	const char *sSound = pFiles->GetFilePath("player_load_battery1.ogg") != "" ?
+							"player_load_battery" : "key_unlock1";
+	mpInit->mpGame->GetSound()->GetSoundHandler()->PlayGui(sSound,false,1);
 
 	mpInit->mpPlayer->AddPower(kfBatteryPower);
 
